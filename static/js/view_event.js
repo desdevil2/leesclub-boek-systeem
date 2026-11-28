@@ -64,7 +64,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const eventTime = document.getElementById("event-time");
     const eventLocation = document.getElementById("event-location");
 
-    const eventId = document.getElementById("event-id");
 
     eventItems.forEach(item => {
 
@@ -105,11 +104,6 @@ document.addEventListener("DOMContentLoaded", () => {
             eventTime.textContent = data.time;
             eventLocation.textContent = data.location;
 
-            // Update hidden registration ID
-            eventId.value = data.id;
-
-            // Clear previous messages
-            document.getElementById("message").textContent = "";
 
         });
 
@@ -131,3 +125,53 @@ function updateRegistered(){
         }
     });
 }
+
+const deleteButton = document.getElementById("delete-event-btn");
+
+deleteButton.addEventListener("click", async function () {
+    const activeEvent = document.querySelector(".event-item.active");
+
+    if (!activeEvent) {
+        alert("No event selected.");
+        return;
+    }
+
+    const eventId = activeEvent.dataset.id;
+
+    if (!confirm("Are you sure you want to delete this event?")) {
+        return;
+    }
+        const response = await fetch("/delete_event", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                id: eventId
+            })
+        });
+
+        const responseText = await response.text();
+        if (responseText == "SUCCES") {
+            // Remove deleted event from the sidebar
+        activeEvent.remove();
+
+        // Select the next available event
+        const remainingEvents = document.querySelectorAll(
+            "#event-list .event-item[data-id]"
+        );
+
+        if (remainingEvents.length > 0) {
+            remainingEvents[0].click();
+        } else {
+            location.reload();
+        }
+
+        }
+        else {
+            console.log("Error deleting event:")
+            console.log(responseText);
+        }
+
+    
+});

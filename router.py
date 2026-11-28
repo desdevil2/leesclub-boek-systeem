@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, redirect, session
-from database import register_for_event, RegisterStatus, get_all_book_days, get_registered_for_event, validate_create_event_data, validate_register_data, create_event
+from database import register_for_event, RegisterStatus, get_all_book_days, get_registered_for_event, validate_create_event_data, validate_register_data, create_event, delete_event
 from credentials import key
 app = Flask(__name__)
 app.config["SECRET_KEY"] = key
@@ -18,7 +18,6 @@ def home():
     # vars["date"] = "01/04/2026"
     # vars["time"] = "19:00"
     # vars["location"] = "Meilweg 7, 3600 Genk"
-    print(check_login())
     return render_template("register.html", events=data, login=check_login())
 
 @app.route("/register_for_event", methods=["POST"])
@@ -59,9 +58,12 @@ def create_event_post():
 
 @app.route("/view_event", methods=["GET"])
 def view_event():
-    events = get_all_book_days()
-    registered_people = get_registered_for_event(events[0]["id"])
-    return render_template("view_event.html", events=events, registered_people=registered_people, login=check_login())
+    if check_login():
+        events = get_all_book_days()
+        registered_people = get_registered_for_event(events[0]["id"])
+        return render_template("view_event.html", events=events, registered_people=registered_people, login=True)
+    else:
+        return redirect("/login")
 
 
 @app.route("/login", methods=["GET"])
@@ -93,3 +95,12 @@ def logout():
     if check_login:
         session.pop("name", None)
     return redirect("/login")
+
+@app.route("/delete_event", methods=["POST"])
+def delete_event_post():
+    if check_login():
+        json = request.get_json()
+        delete_event(json["id"])
+        return "SUCCES"
+    else:
+        return "NO"

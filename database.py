@@ -216,3 +216,13 @@ def check_if_exists(data, index):
     if index not in data or type(data[index])!= str or len(data[index]) == 0:
         return False
     return True
+
+
+def delete_event(id):
+    connection = get_connection()
+    cursor = connection.cursor()
+    query = "DELETE FROM Leesboekingen WHERE dag_id = ?;"
+    cursor.execute(query, [id])
+    query = "DELETE FROM Leesdagen where id = ?;"
+    cursor.execute(query, [id])
+    cursor.commit()

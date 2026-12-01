@@ -6,6 +6,12 @@ import base64
 import re
 from datetime import date
 from time import strptime
+from credentials import email_leesclub
+from gmail_oath import send_gmail_message
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from urllib.parse import urlencode
+
 def connect_to_db():
     try:
         connection = pyodbc.connect(database)
@@ -19,7 +25,6 @@ def connect_to_db():
         connection.commit()
         #cursor.execute("SELECT * FROM Leesdagen;")
         #data = cursor.fetchall()
-        print("SUCCES")
     except Exception as e:
         print("Error!")
         print(e)
@@ -58,6 +63,11 @@ def register_for_event(id, email, name):
     elif is_registered(id, email):
         return RegisterStatus.DUPLICATE
     else:
+        date = registration_data["date"]
+        time = registration_data["time"]
+        location = registration_data["location"]
+        title = registration_data["book_title"]
+        send_bookclub_confirmation(name, email, title, date, time, location, "test")
         # Source - https://stackoverflow.com/a/2257449
         # Posted by Ignacio Vazquez-Abrams, modified by community. See post 'Timeline' for change history
         # Retrieved 2026-12-01, License - CC BY-SA 4.0
@@ -66,6 +76,9 @@ def register_for_event(id, email, name):
         query = "INSERT INTO Leesboekingen (dag_id, email, unsubscribe_key, name) VALUES (?, ?, ?, ?);"
         cursor.execute(query, [id, email, register_token, name])
         connection.commit()
+
+        
+        
         return RegisterStatus.SUCCES
 
 
@@ -108,7 +121,6 @@ def get_all_book_days():
     cursor.execute(query)
     data = cursor.fetchall()
     return_list = []
-    print(data)
     for row in data:
         return_list.append(get_event_from_row(row))
     return return_list
@@ -144,7 +156,6 @@ def create_event(data, files):
         image = "NULL"
     connection = get_connection()
     cursor = connection.cursor()
-    print(image)
     query = "INSERT INTO Leesdagen (max_guests, book_name, book_description, date, time, location, image) VALUES (?, ?, ?, ?, ?, ?, ?);"
     cursor.execute(query, [capacity, title, description, date, time, location, blob])
     cursor.commit()
@@ -171,7 +182,6 @@ def get_registered_for_event(id):
 
 
 def get_visitor_from_row(row):
-    print(row)
     id = row[0]
     dag_id = row[1]
     email = row[2]
@@ -240,3 +250,135 @@ def unregister_participant(email, id):
     query = "DELETE FROM Leesboekingen WHERE email = ? AND dag_id = ?;"
     cursor.execute(query, [email, id])
     cursor.commit()
+
+
+
+
+
+def send_bookclub_confirmation(name, email, title, date, time, location, link):
+    """
+    Sends a Dutch registration confirmation email.
+
+    Parameters:
+        name (str): Participant's name
+        email (str): Participant's email address
+        date (str): Book club date
+        time (str): Book club time
+        location (str): Meeting location
+        link (str): Value to append to BASE_URL
+        """
+    # Your preferred URL
+    BASE_URL = "https://yourwebsite.com"
+    # Build the URL with the provided link parameter
+    query = urlencode({"link": link})
+    confirmation_url = f"{BASE_URL}?{query}"
+
+    # Create email
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = "Je inschrijving voor de boekenclub is bevestigd!"
+    msg["From"] = email_leesclub
+    msg["To"] = email
+
+    # Plain text version
+    text_content = f"""
+Hallo {name},
+
+Bedankt voor je inschrijving!
+
+Je bent succesvol ingeschreven voor onze boekenclub.
+
+Titel: {title}
+Datum: {date}
+Tijd: {time}
+Locatie: {location}
+
+We kijken ernaar uit je te verwelkomen!
+
+Tot snel,
+Het Boekenclub-team
+{confirmation_url}
+"""
+
+    # HTML version
+    html_content = f"""
+    <html>
+    <body style="font-family: Arial, sans-serif;
+                 background-color: #f7f5f0;
+                 padding: 30px;">
+
+        <div style="max-width: 500px;
+                    margin: auto;
+                    background: white;
+                    padding: 30px;
+                    border-radius: 12px;">
+
+            <h2 style="color: #594735; text-align: center;">
+                Je bent ingeschreven! 📚
+            </h2>
+
+            <p>Hallo {name},</p>
+
+            <p>
+                Bedankt voor je inschrijving!
+                Je registratie voor onze boekenclub is succesvol bevestigd.
+            </p>
+
+            <div style="background: #f7f5f0;
+                        padding: 18px;
+                        border-radius: 8px;">
+                <p><strong>Titel:</strong> {title}</p>
+                <p><strong>Tijd:</strong> {time}</p>
+                <p><strong>Locatie:</strong> {location}</p>
+                <p><strong>Datum:</strong> {date}</p>
+                <p><strong>Tijd:</strong> {time}</p>
+                <p><strong>Locatie:</strong> {location}</p>
+
+            </div>
+
+            <p>
+                We kijken ernaar uit je te verwelkomen!
+            </p>
+
+            <div style="text-align: center; margin-top: 25px;">
+                <a href="{confirmation_url}"
+                   style="background: #80694f;
+                          color: white;
+                          padding: 12px 24px;
+                          text-decoration: none;
+                          border-radius: 6px;">
+                    Bekijk meer informatie
+                </a>
+            </div>
+
+            <p style="margin-top: 30px; color: #777;">
+                Tot snel,<br>
+                Het Boekenclub-team
+            </p>
+
+        </div>
+        <div style="text-align: center; margin-top: 20px;">
+        <a href="{BASE_URL}/unsubscribe?link={link}"
+        style="color: #888;
+                font-size: 13px;
+                text-decoration: underline;">
+            Uitschrijven voor dit evenement
+        </a>
+    </div>
+    </body>
+    </html>
+    """
+
+    msg.attach(MIMEText(text_content, "plain", "utf-8"))
+    msg.attach(MIMEText(html_content, "html", "utf-8"))
+    msg["Subject"] = "Bevestiging inschrijving boekenclub"
+    msg["From"] = "leesclubdnr@gmail.com"
+    msg["To"] = email
+    # Send email
+    message_id = send_gmail_message(msg)
+    print(f"Email successfully sent! ID: {message_id}")
+    try:
+        print(f"Confirmation email sent to {email}")
+
+    except Exception as e:
+        print(f"Failed to send email: {e}")
+        raise

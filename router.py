@@ -1,6 +1,14 @@
-from flask import Flask, render_template, request, redirect, session
+from flask import Flask, render_template, request, redirect, session, abort
 from database import register_for_event, RegisterStatus, get_all_book_days, get_registered_for_event, validate_create_event_data, validate_register_data, create_event, delete_event, unregister_participant
 from credentials import key
+import secrets
+
+from gmail_oath import (
+    create_oauth_flow,
+    save_credentials,
+    load_credentials
+)
+
 app = Flask(__name__)
 app.config["SECRET_KEY"] = key
 
@@ -114,3 +122,79 @@ def unregister_participant_post():
         return "SUCCES"
     else:
         return "NO"
+
+
+@app.route("/admin/gmail/authorize")
+def gmail_authorize():
+    if check_login():
+        flow = create_oauth_flow()
+
+        authorization_url, state = flow.authorization_url(
+            access_type="offline",
+            prompt="consent",
+            include_granted_scopes="true"
+        )
+
+        session["gmail_oauth_state"] = state
+        session["gmail_code_verifier"] = flow.code_verifier
+
+        return redirect(authorization_url)
+    else:
+        abort(403)
+
+
+@app.route("/oauth2callback")
+def oauth2callback():
+
+    expected_state = session.pop(
+        "gmail_oauth_state", None
+    )
+
+    code_verifier = session.pop(
+        "gmail_code_verifier", None
+    )
+
+    received_state = request.args.get("state")
+
+    if (
+        not expected_state
+        or not received_state
+        or not secrets.compare_digest(
+            expected_state,
+            received_state
+        )
+    ):
+        abort(400, "Invalid OAuth state")
+
+    if not code_verifier:
+        abort(400, "Missing PKCE code verifier. Restart authorization.")
+
+    if request.args.get("error"):
+        abort(400, "Google authorization was denied")
+
+    code = request.args.get("code")
+
+    if not code:
+        abort(400, "Missing authorization code")
+
+    flow = create_oauth_flow(
+        state=expected_state,
+        code_verifier=code_verifier
+    )
+
+    flow.fetch_token(code=code)
+
+    credentials = flow.credentials
+
+    if not credentials.refresh_token:
+        previous = load_credentials()
+
+        if previous and previous.refresh_token:
+            credentials.refresh_token = previous.refresh_token
+
+    if not credentials.refresh_token:
+        abort(400, "No refresh token received")
+
+    save_credentials(credentials)
+
+    return "Gmail successfully connected!"

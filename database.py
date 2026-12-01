@@ -226,3 +226,10 @@ def delete_event(id):
     query = "DELETE FROM Leesdagen where id = ?;"
     cursor.execute(query, [id])
     cursor.commit()
+
+def unregister_participant(email, id):
+    connection = get_connection()
+    cursor = connection.cursor()
+    query = "DELETE FROM Leesboekingen WHERE email = ? AND dag_id = ?;"
+    cursor.execute(query, [email, id])
+    cursor.commit()

@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, redirect, session
-from database import register_for_event, RegisterStatus, get_all_book_days, get_registered_for_event, validate_create_event_data, validate_register_data, create_event, delete_event
+from database import register_for_event, RegisterStatus, get_all_book_days, get_registered_for_event, validate_create_event_data, validate_register_data, create_event, delete_event, unregister_participant
 from credentials import key
 app = Flask(__name__)
 app.config["SECRET_KEY"] = key
@@ -101,6 +101,16 @@ def delete_event_post():
     if check_login():
         json = request.get_json()
         delete_event(json["id"])
+        return "SUCCES"
+    else:
+        return "NO"
+    
+
+@app.route("/unregister_participant", methods=["POST"])
+def unregister_participant_post():
+    if check_login():
+        json = request.get_json()
+        unregister_participant(json["email"], json["id"])
         return "SUCCES"
     else:
         return "NO"

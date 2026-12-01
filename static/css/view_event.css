@@ -76,7 +76,7 @@ body {
     padding-right: 5px;
 }
 
-.event-item {
+.event-item, .participant {
     width: 100%;
     text-align: left;
     border: 1px solid #e5e7eb;
@@ -87,7 +87,7 @@ body {
     transition: 0.2s;
 }
 
-.event-item:hover {
+.event-item:hover, .participant:hover {
     border-color: var(--accent);
     background: #f8faff;
 }
@@ -302,4 +302,10 @@ body {
 
 .delete-btn:hover {
     background-color: #b02a37;
+}
+
+
+.unregister-participant-btn {
+    float: right;
+    width: 20%;
 }

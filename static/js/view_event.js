@@ -109,9 +109,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
-});
+    const unregisterButtons = document.querySelectorAll(".unregister-participant-btn")
+    unregisterButtons.forEach(item => {
+        item.addEventListener("click", async (e) => {
+            if (!confirm("Are you sure you want to delete this event?")) {
+                return;
+            }
+            const activeEvent = document.querySelector(".event-item.active");
 
-function updateRegistered(){
+            const eventId = activeEvent.dataset.id;
+            const response = await fetch("/unregister_participant", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: item.dataset.email,
+                    id : eventId
+                })
+            });
+
+            const responseText = await response.text();
+            if (responseText == "SUCCES") {
+                // Remove unregistered person
+                item.parentNode.remove();
+                alert("Succes!");
+            }
+            else {
+                alert(responseText);
+            }
+        }
+        );
+    });
+
+}
+);
+
+function updateRegistered() {
     registered = document.getElementById("registered-count")
     registered.innerHTML = parseInt(registered.innerHTML) + 1
     spotsLeft = document.getElementById("spots-left")
@@ -141,19 +175,19 @@ deleteButton.addEventListener("click", async function () {
     if (!confirm("Are you sure you want to delete this event?")) {
         return;
     }
-        const response = await fetch("/delete_event", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                id: eventId
-            })
-        });
+    const response = await fetch("/delete_event", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            id: eventId
+        })
+    });
 
-        const responseText = await response.text();
-        if (responseText == "SUCCES") {
-            // Remove deleted event from the sidebar
+    const responseText = await response.text();
+    if (responseText == "SUCCES") {
+        // Remove deleted event from the sidebar
         activeEvent.remove();
 
         // Select the next available event
@@ -167,11 +201,11 @@ deleteButton.addEventListener("click", async function () {
             location.reload();
         }
 
-        }
-        else {
-            console.log("Error deleting event:")
-            console.log(responseText);
-        }
+    }
+    else {
+        console.log("Error deleting event:")
+        console.log(responseText);
+    }
 
-    
+
 });

@@ -1,3 +1,5 @@
+import random
+import string
 import pyodbc
 from credentials import database
 import base64
@@ -56,8 +58,13 @@ def register_for_event(id, email, name):
     elif is_registered(id, email):
         return RegisterStatus.DUPLICATE
     else:
-        query = "INSERT INTO Leesboekingen (dag_id, email, unsubscribe_key, name) VALUES (?, ?, 'abc', ?);"
-        cursor.execute(query, [id, email, name])
+        # Source - https://stackoverflow.com/a/2257449
+        # Posted by Ignacio Vazquez-Abrams, modified by community. See post 'Timeline' for change history
+        # Retrieved 2026-12-01, License - CC BY-SA 4.0
+        register_token = ''.join(random.SystemRandom().choice(string.ascii_uppercase + string.digits) for _ in range(32))
+
+        query = "INSERT INTO Leesboekingen (dag_id, email, unsubscribe_key, name) VALUES (?, ?, ?, ?);"
+        cursor.execute(query, [id, email, register_token, name])
         connection.commit()
         return RegisterStatus.SUCCES
 

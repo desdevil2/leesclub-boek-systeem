@@ -67,7 +67,9 @@ def register_for_event(id, email, name):
         time = registration_data["time"]
         location = registration_data["location"]
         title = registration_data["book_title"]
-        send_bookclub_confirmation(name, email, title, date, time, location, "test")
+        id = registration_data["id"]
+        register_token = ''.join(random.SystemRandom().choice(string.ascii_uppercase + string.digits) for _ in range(32))
+        send_bookclub_confirmation(name, email, title, date, time, location, id, register_token)
         # Source - https://stackoverflow.com/a/2257449
         # Posted by Ignacio Vazquez-Abrams, modified by community. See post 'Timeline' for change history
         # Retrieved 2026-12-01, License - CC BY-SA 4.0
@@ -255,7 +257,7 @@ def unregister_participant(email, id):
 
 
 
-def send_bookclub_confirmation(name, email, title, date, time, location, link):
+def send_bookclub_confirmation(name, email, title, date, time, location, id, token):
     """
     Sends a Dutch registration confirmation email.
 
@@ -268,10 +270,7 @@ def send_bookclub_confirmation(name, email, title, date, time, location, link):
         link (str): Value to append to BASE_URL
         """
     # Your preferred URL
-    BASE_URL = "https://yourwebsite.com"
-    # Build the URL with the provided link parameter
-    query = urlencode({"link": link})
-    confirmation_url = f"{BASE_URL}?{query}"
+    BASE_URL = "http://localhost:5000"
 
     # Create email
     msg = MIMEMultipart("alternative")
@@ -296,7 +295,6 @@ We kijken ernaar uit je te verwelkomen!
 
 Tot snel,
 Het Boekenclub-team
-{confirmation_url}
 """
 
     # HTML version
@@ -339,17 +337,6 @@ Het Boekenclub-team
                 We kijken ernaar uit je te verwelkomen!
             </p>
 
-            <div style="text-align: center; margin-top: 25px;">
-                <a href="{confirmation_url}"
-                   style="background: #80694f;
-                          color: white;
-                          padding: 12px 24px;
-                          text-decoration: none;
-                          border-radius: 6px;">
-                    Bekijk meer informatie
-                </a>
-            </div>
-
             <p style="margin-top: 30px; color: #777;">
                 Tot snel,<br>
                 Het Boekenclub-team
@@ -357,7 +344,7 @@ Het Boekenclub-team
 
         </div>
         <div style="text-align: center; margin-top: 20px;">
-        <a href="{BASE_URL}/unsubscribe?link={link}"
+        <a href="{BASE_URL}/unsubscribe?email={email}&token={token}&id={id}"
         style="color: #888;
                 font-size: 13px;
                 text-decoration: underline;">

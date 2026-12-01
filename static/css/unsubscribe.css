@@ -1,0 +1,41 @@
+:root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-600: #1e40af;
+    --success: #059669;
+    --danger: #dc2626;
+    --radius: 12px;
+    --shadow: 0 6px 18px rgba(20,24,40,0.08);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Inter, system-ui, sans-serif;
+    color: #111827;
+    background-color: #6b7280;
+}
+
+
+
+.title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 100vh;
+    width: 100%;
+
+    font-size: 3rem;
+    font-weight: 700;
+    text-align: center;
+    color: #ffffff;
+
+    padding: 20px;
+    box-sizing: border-box;
+}

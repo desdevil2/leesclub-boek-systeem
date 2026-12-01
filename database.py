@@ -381,4 +381,11 @@ Het Boekenclub-team
 
     except Exception as e:
         print(f"Failed to send email: {e}")
-        raise
+
+
+def unsubscribe(email, id, token):
+    conn = get_connection()
+    cursor = conn.cursor()
+    query = "DELETE FROM Leesboekingen WHERE email = ? AND dag_id = ? AND unsubscribe_key = ?;"
+    cursor.execute(query, [email, id, token])
+    cursor.commit()

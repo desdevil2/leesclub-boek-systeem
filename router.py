@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, redirect, session, abort
-from database import register_for_event, RegisterStatus, get_all_book_days, get_registered_for_event, validate_create_event_data, validate_register_data, create_event, delete_event, unregister_participant
+from database import register_for_event, RegisterStatus, get_all_book_days, get_registered_for_event, validate_create_event_data, validate_register_data, create_event, delete_event, unregister_participant, unsubscribe
 from credentials import key
 import secrets
 
@@ -198,3 +198,14 @@ def oauth2callback():
     save_credentials(credentials)
 
     return "Gmail successfully connected!"
+
+@app.route("/unsubscribe", methods=["GET"])
+def unsubscribe_get():
+    email = request.args.get("email")
+    id = request.args.get("id")
+    token = request.args.get("token")
+    print(email)
+    print(id)
+    print(token)
+    unsubscribe(email, int(id), token)
+    return render_template("unsubscribe.html")

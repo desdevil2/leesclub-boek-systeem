@@ -104,43 +104,12 @@ document.addEventListener("DOMContentLoaded", () => {
             eventTime.textContent = data.time;
             eventLocation.textContent = data.location;
             reloadVisitors(data.id);
-
+            activateUnregisterButtons();
         });
 
     });
 
-    const unregisterButtons = document.querySelectorAll(".unregister-participant-btn")
-    unregisterButtons.forEach(item => {
-        item.addEventListener("click", async (e) => {
-            if (!confirm("Are you sure you want to delete this event?")) {
-                return;
-            }
-            const activeEvent = document.querySelector(".event-item.active");
-
-            const eventId = activeEvent.dataset.id;
-            const response = await fetch("/unregister_participant", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    email: item.dataset.email,
-                    id: eventId
-                })
-            });
-
-            const responseText = await response.text();
-            if (responseText == "SUCCES") {
-                // Remove unregistered person
-                item.parentNode.remove();
-                alert("Succes!");
-            }
-            else {
-                alert(responseText);
-            }
-        }
-        );
-    });
+    activateUnregisterButtons();
 
 }
 );
@@ -229,4 +198,40 @@ function reloadVisitors(id) {
     });
     eventList.innerHTML = allEvents;
 
+}
+
+
+function activateUnregisterButtons () {
+    const unregisterButtons = document.querySelectorAll(".unregister-participant-btn")
+    unregisterButtons.forEach(item => {
+        item.addEventListener("click", async (e) => {
+            if (!confirm("Are you sure you want to delete this event?")) {
+                return;
+            }
+            const activeEvent = document.querySelector(".event-item.active");
+
+            const eventId = activeEvent.dataset.id;
+            const response = await fetch("/unregister_participant", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: item.dataset.email,
+                    id: eventId
+                })
+            });
+
+            const responseText = await response.text();
+            if (responseText == "SUCCES") {
+                // Remove unregistered person
+                item.parentNode.remove();
+                alert("Succes!");
+            }
+            else {
+                alert(responseText);
+            }
+        }
+        );
+    });
 }

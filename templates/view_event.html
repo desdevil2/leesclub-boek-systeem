@@ -122,9 +122,9 @@
                     </p>
 
                 </div>
-                <div class="event-list" id="event-list">
+                <div class="event-list" id="visitor-list">
 
-                    {% for registered in registered_people %}
+                    {% for registered in registered_people[events[0].id] %}
                     <div class="participant">
                         <span class="event-name">
                             {{ registered.name }}
@@ -146,7 +146,7 @@
         </footer>
 
     </div>
-
+    <script>const visitors = {{ registered_people | tojson }}; </script>
     <script src="{{ url_for('static', filename='js/view_event.js') }}"></script>
 
 </body>

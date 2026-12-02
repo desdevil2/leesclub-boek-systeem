@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, redirect, session, abort
-from database import register_for_event, RegisterStatus, get_all_book_days, get_registered_for_event, validate_create_event_data, validate_register_data, create_event, delete_event, unregister_participant, unsubscribe
+from database import register_for_event, RegisterStatus, get_all_book_days, get_registered_for_event, validate_create_event_data, validate_register_data, create_event, delete_event, unregister_participant, unsubscribe, get_all_registrations
 from credentials import key
 import secrets
 
@@ -68,8 +68,8 @@ def create_event_post():
 def view_event():
     if check_login():
         events = get_all_book_days()
-        registered_people = get_registered_for_event(events[0]["id"])
-        return render_template("view_event.html", events=events, registered_people=registered_people, login=True)
+        visitors = get_all_registrations()
+        return render_template("view_event.html", events=events, registered_people=visitors, login=True)
     else:
         return redirect("/login")
 

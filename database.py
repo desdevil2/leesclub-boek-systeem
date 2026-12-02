@@ -376,3 +376,20 @@ def unsubscribe(email, id, token):
     query = "DELETE FROM Leesboekingen WHERE email = ? AND dag_id = ? AND unsubscribe_key = ?;"
     cursor.execute(query, [email, id, token])
     cursor.commit()
+
+
+def get_all_registrations():
+    connection = get_connection()
+    cursor = connection.cursor()
+    query = "SELECT * FROM Leesboekingen;"
+    cursor.execute(query)
+    data = cursor.fetchall()
+    visitors = {}
+    for row in data:
+        visitor = get_visitor_from_row(row)
+        id = visitor["dag_id"]
+        if id in visitors:
+            visitors[id].append({"email": visitor["email"],"name": visitor["name"]})
+        else:
+            visitors[id] = [{"email": visitor["email"],"name": visitor["name"]}]
+    return visitors

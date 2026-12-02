@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
             eventDate.textContent = data.date;
             eventTime.textContent = data.time;
             eventLocation.textContent = data.location;
-
+            reloadVisitors(data.id);
 
         });
 
@@ -125,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 },
                 body: JSON.stringify({
                     email: item.dataset.email,
-                    id : eventId
+                    id: eventId
                 })
             });
 
@@ -209,3 +209,24 @@ deleteButton.addEventListener("click", async function () {
 
 
 });
+
+
+function reloadVisitors(id) {
+    const eventList = document.getElementById("visitor-list")
+    eventList.innerHTML = "";
+    var allEvents = "";
+    var registeredList = visitors[id];
+    console.log(visitors);
+    console.log(id);
+    console.log(visitors[id]);
+    registeredList.forEach((registered) => {
+        var html = '<div class="participant"> <span class="event-name">';
+        html += registered.name;
+        html += '</span> <span class="event-date">';
+        html += registered.email;
+        html += '</span> <button class="unregister-participant-btn" data-email="' + registered.email + '" data-name="' + registered.name + '"> Unregister participant</button></div>';
+        allEvents += html;
+    });
+    eventList.innerHTML = allEvents;
+
+}

@@ -10,7 +10,6 @@ from credentials import email_leesclub
 from gmail_oath import send_gmail_message
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from urllib.parse import urlencode
 
 def connect_to_db():
     try:
@@ -270,7 +269,8 @@ def send_bookclub_confirmation(name, email, title, date, time, location, id, tok
         link (str): Value to append to BASE_URL
         """
     # Your preferred URL
-    BASE_URL = "http://localhost:5000"
+    #BASE_URL = "http://localhost:5000"
+    BASE_URL = "https://leesclub.purpleforest-fd882a81.centralus.azurecontainerapps.io"
 
     # Create email
     msg = MIMEMultipart("alternative")
